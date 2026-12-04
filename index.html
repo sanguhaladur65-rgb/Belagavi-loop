@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BelagaviLoop — Industrial Byproduct Marketplace</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("site-theme");
+        var theme = saved === "light" || saved === "dark"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/theme-toggle.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+
+  <!-- PULL-DOWN CORD / HANGING PILL THEME TOGGLE -->
+  <div class="theme-pull-switch" id="themePullSwitch">
+    <div class="theme-cord-anchor" aria-hidden="true"></div>
+    <svg class="theme-cord" id="themeCord" viewBox="0 0 4 100" preserveAspectRatio="none" aria-hidden="true">
+      <line class="theme-cord-line" x1="2" y1="0" x2="2" y2="100" />
+    </svg>
+    <button
+      type="button"
+      class="theme-pill"
+      id="themePill"
+      role="switch"
+      aria-checked="false"
+      aria-label="Toggle dark mode"
+      title="Pull down or click to switch theme"
+    >
+      <span class="theme-pill-icon theme-pill-icon--sun" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2"/>
+          <path d="M12 20v2"/>
+          <path d="m4.93 4.93 1.41 1.41"/>
+          <path d="m17.66 17.66 1.41 1.41"/>
+          <path d="M2 12h2"/>
+          <path d="M20 12h2"/>
+          <path d="m6.34 17.66-1.41 1.41"/>
+          <path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+      </span>
+      <span class="theme-pill-icon theme-pill-icon--moon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+      </span>
+    </button>
+  </div>
+
+  <!-- 1. STICKY TOP UTILITY HEADER -->
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="#top" class="brand-logo" id="brandLogo" title="BelagaviLoop Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="2.6" stroke-dasharray="48 16" stroke-linecap="round"/>
+            <path d="M18.5 5.5L22.5 8.5L18 11.5" stroke="#23e5db" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="14" cy="14" r="4" fill="#ffce32"/>
+          </svg>
+        </span>
+        <span>Belagavi<span class="brand-accent">Loop</span></span>
+      </a>
+
+      <div class="location-box" title="Filter by Belagavi Industrial Area">
+        <span class="loc-pin" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </span>
+        <select id="locationSelect" aria-label="Industrial Area">
+          <option value="ALL">All Industrial Areas</option>
+          <option value="Udyambag">Udyambag</option>
+          <option value="Machhe">Machhe</option>
+          <option value="Kakati">Kakati</option>
+          <option value="Honaga">Honaga</option>
+          <option value="Auto Nagar">Auto Nagar</option>
+          <option value="Other Belagavi">Other Belagavi</option>
+        </select>
+      </div>
+
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder='Search "Iron Scrap", "Foundry Sand", "Pallets", "HDPE"...'
+          aria-label="Search industrial materials"
+        />
+        <button type="button" id="searchBtn" title="Search" aria-label="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="wishlistNavBtn" title="View Saved Materials">
+          <span class="heart-icon" aria-hidden="true">&#9825;</span>
+          <span class="hide-sm">Saved</span>
+          <span class="pill-count" id="savedCount">0</span>
+        </button>
+
+        <button type="button" class="login-link" id="accountBtn">Login</button>
+
+        <button type="button" class="sell-btn" id="openPostModalBtn">+ LIST MATERIAL</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. HORIZONTAL CATEGORY STRIP -->
+  <nav class="category-strip" aria-label="Material Categories">
+    <div class="category-strip-inner" id="categoryStrip">
+      <button type="button" class="all-cats active" data-category="ALL">
+        <span aria-hidden="true">&#9776;</span> ALL MATERIAL CATEGORIES
+      </button>
+      <button type="button" class="cat-link" data-category="Foundry & Metal">Foundry &amp; Metal</button>
+      <button type="button" class="cat-link" data-category="Foundry Sand">Foundry Sand</button>
+      <button type="button" class="cat-link" data-category="Wood Waste">Wood Waste</button>
+      <button type="button" class="cat-link" data-category="Plastic & Packaging">Plastic &amp; Packaging</button>
+      <button type="button" class="cat-link" data-category="Agro Waste">Agro Waste</button>
+      <button type="button" class="cat-link" data-category="Other Byproducts">Other Byproducts</button>
+    </div>
+  </nav>
+
+  <!-- 3. MAIN CONTENT AREA -->
+  <main id="top">
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+      <div class="hero-content">
+        <span class="hero-eyebrow">BELAGAVILOOP • INDUSTRIAL BYPRODUCT EXCHANGE</span>
+        <h1>Turn Belagavi's Industrial Byproducts Into Local Value</h1>
+        <p>
+          Connect directly with foundries, machine shops, packaging units, and agro-processors across
+          Udyambag, Machhe, Kakati, and Honaga. Keep reusable materials in circular production.
+        </p>
+        <div class="hero-cta-row">
+          <button type="button" class="btn-primary" id="heroBrowseBtn">Explore Materials</button>
+          <button type="button" class="btn-secondary" id="heroSellBtn">List Surplus Material</button>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <strong id="statTotalListings">0</strong>
+          <span>Verified Listings</span>
+        </div>
+        <div class="stat-box">
+          <strong>6</strong>
+          <span>Industrial Zones</span>
+        </div>
+        <div class="stat-box">
+          <strong id="statInquiries">0</strong>
+          <span>Buyer Inquiries</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Category Icon Grid -->
+    <section class="section-block">
+      <div class="section-header-row">
+        <h2 class="section-title">Browse Material Categories</h2>
+        <button type="button" class="text-reset-btn" id="clearCategoryBtn">View All</button>
+      </div>
+      <div class="category-grid" id="categoryGrid"></div>
+    </section>
+
+    <!-- Available Industrial Materials Feed -->
+    <section class="section-block" id="materialsFeed">
+      <div class="feed-header">
+        <div class="feed-title-group">
+          <h2 class="section-title">Available Industrial Materials</h2>
+          <span class="filter-pill" id="activeFilterLabel">Showing: All Listings</span>
+        </div>
+
+        <div class="feed-controls">
+          <select id="sortSelect" class="sort-select" aria-label="Sort listings">
+            <option value="featured">Sort: Featured First</option>
+            <option value="newest">Sort: Most Recent</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+          <button type="button" class="reset-filters-btn" id="resetFiltersBtn" hidden>Clear Filters</button>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="cardsGrid"></div>
+
+      <div class="load-more-wrap" id="loadMoreWrap">
+        <button type="button" class="load-more-btn" id="loadMoreBtn">Load More Materials</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4. FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Industrial Areas</h4>
+        <ul>
+          <li><button type="button" class="footer-filter-loc" data-loc="Udyambag">Udyambag</button></li>
+          <li><button type="button" class="footer-filter-loc" data-loc="Machhe">Machhe</button></li>
+          <li><button type="button" class="footer-filter-loc" data-loc="Kakati">Kakati</button></li>
+          <li><button type="button" class="footer-filter-loc" data-loc="Honaga">Honaga</button></li>
+          <li><button type="button" class="footer-filter-loc" data-loc="Auto Nagar">Auto Nagar</button></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Material Categories</h4>
+        <ul>
+          <li><button type="button" class="footer-filter-cat" data-cat="Foundry & Metal">Foundry &amp; Metal</button></li>
+          <li><button type="button" class="footer-filter-cat" data-cat="Foundry Sand">Foundry Sand</button></li>
+          <li><button type="button" class="footer-filter-cat" data-cat="Wood Waste">Wood Waste</button></li>
+          <li><button type="button" class="footer-filter-cat" data-cat="Plastic & Packaging">Plastic &amp; Packaging</button></li>
+          <li><button type="button" class="footer-filter-cat" data-cat="Agro Waste">Agro Waste</button></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>About BelagaviLoop</h4>
+        <ul>
+          <li><button type="button" class="footer-info-btn" data-info="about">About Us</button></li>
+          <li><button type="button" class="footer-info-btn" data-info="how">How It Works</button></li>
+          <li><button type="button" class="footer-info-btn" data-info="business">For Businesses</button></li>
+          <li><button type="button" class="footer-info-btn" data-info="contact">Contact Us</button></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Help &amp; Legal</h4>
+        <ul>
+          <li><button type="button" class="footer-info-btn" data-info="reuse">Responsible Reuse</button></li>
+          <li><button type="button" class="footer-info-btn" data-info="terms">Terms &amp; Privacy</button></li>
+          <li><button type="button" id="footerBrowseBtn">Browse All Materials</button></li>
+          <li><button type="button" id="footerDemoResetBtn">Reset Demo Data</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>BelagaviLoop • Industrial Circularity Marketplace (Belagavi, Karnataka)</span>
+      <span>BelagaviLoop • All Rights Reserved &copy; 2026</span>
+    </div>
+  </footer>
+
+  <!-- 5. POST MATERIAL MODAL -->
+  <div class="modal-backdrop" id="postModal" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="postModalTitle">List Industrial Byproduct</h3>
+        <button type="button" class="modal-close" data-close="postModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="postForm" class="modal-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newCat">Material Category *</label>
+            <select id="newCat" required>
+              <option value="Foundry & Metal">Foundry &amp; Metal</option>
+              <option value="Foundry Sand">Foundry Sand</option>
+              <option value="Wood Waste">Wood Waste</option>
+              <option value="Plastic & Packaging">Plastic &amp; Packaging</option>
+              <option value="Agro Waste">Agro Waste</option>
+              <option value="Other Byproducts">Other Byproducts</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newLoc">Industrial Area *</label>
+            <select id="newLoc" required>
+              <option value="Udyambag">Udyambag</option>
+              <option value="Machhe">Machhe</option>
+              <option value="Kakati">Kakati</option>
+              <option value="Honaga">Honaga</option>
+              <option value="Auto Nagar">Auto Nagar</option>
+              <option value="Other Belagavi">Other Belagavi</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="newTitle">Listing Title *</label>
+          <input type="text" id="newTitle" required maxlength="80" placeholder="e.g., Clean Cast Iron Borings / Turnings" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newPriceType">Pricing Mode</label>
+            <select id="newPriceType">
+              <option value="fixed">Fixed Price (₹)</option>
+              <option value="contact">Contact Seller / Negotiable</option>
+            </select>
+          </div>
+          <div class="form-group" id="priceAmountGroup">
+            <label for="newPriceAmount">Price (₹) *</label>
+            <input type="number" id="newPriceAmount" min="0" step="10" placeholder="e.g., 25000" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" id="priceUnitGroup">
+            <label for="newPriceUnit">Per Unit</label>
+            <select id="newPriceUnit">
+              <option value="tonne">/ tonne</option>
+              <option value="kg">/ kg</option>
+              <option value="piece">/ piece</option>
+              <option value="lot">/ lot</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newMeta">Quantity &amp; Grade *</label>
+            <input type="text" id="newMeta" required placeholder="e.g., 5 TONNES • DRY & SORTED" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="newSeller">Business / Unit Name *</label>
+          <input type="text" id="newSeller" required placeholder="e.g., Shri Laxmi Foundries Pvt. Ltd." />
+        </div>
+
+        <div class="form-group">
+          <label for="newDesc">Material Notes &amp; Pickup Terms</label>
+          <textarea id="newDesc" rows="3" placeholder="Moisture level, contamination status, loading dock availability, pickup schedule..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <div class="upload-label-row">
+            <label for="newImages">Material Photos (Up to 4)</label>
+            <span class="upload-count" id="uploadCountLabel">0 / 4 selected</span>
+          </div>
+          <div class="upload-dropzone" id="imageDropzone" tabindex="0" role="button" aria-label="Upload material photos">
+            <input type="file" id="newImages" accept="image/*" multiple hidden />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p><strong>Drag &amp; drop photos</strong> or click to browse</p>
+            <span>PNG, JPG, WebP • Max 4 images</span>
+          </div>
+          <div id="uploadPreviewGrid" class="upload-preview-grid" hidden></div>
+        </div>
+
+        <p class="form-note">
+          Submitted listings go under quality inspection before appearing publicly. Track their status anytime under <strong>My Listings</strong> in your profile.
+        </p>
+
+        <button type="submit" class="submit-btn">Submit Listing</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. LISTING DETAIL & INQUIRY MODAL -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <span class="detail-cat-badge" id="detailCategory">Category</span>
+        <button type="button" class="modal-close" data-close="detailModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="detail-layout">
+        <div class="detail-gallery">
+          <div class="detail-media-main img-skeleton" id="detailMediaMain"></div>
+          <div class="detail-thumbs-row" id="detailThumbsRow" role="list" aria-label="Product gallery thumbnails"></div>
+        </div>
+        <div class="detail-info">
+          <div class="detail-price-row">
+            <div class="detail-price" id="detailPrice"></div>
+            <button type="button" class="wishlist-pill-btn" id="detailSaveBtn">&#9825; Save</button>
+          </div>
+          <h3 id="detailTitle" class="detail-title"></h3>
+          <div class="detail-meta-chips" id="detailMetaChips"></div>
+          <p class="detail-desc" id="detailDesc"></p>
+
+          <div class="seller-box">
+            <div class="seller-box-label">Listed By</div>
+            <strong id="detailSeller"></strong>
+            <div class="seller-sub" id="detailLocationDate"></div>
+          </div>
+
+          <form id="inquiryForm" class="inquiry-form">
+            <h4>Request Quote / Schedule Pickup</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inqCompany">Your Company / Name *</label>
+                <input type="text" id="inqCompany" required placeholder="e.g., Belagavi Precision Castings" />
+              </div>
+              <div class="form-group">
+                <label for="inqPhone">Phone or Email *</label>
+                <input type="text" id="inqPhone" required placeholder="+91 98xxx xxxxx" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="inqOfferPrice">Offer Price (Optional, ₹)</label>
+              <input type="number" id="inqOfferPrice" min="0" placeholder="Leave blank for general query, or enter your price offer" />
+            </div>
+            <div class="form-group">
+              <label for="inqMsg">Message / Required Quantity *</label>
+              <textarea id="inqMsg" rows="2" required placeholder="Interested in inspecting this batch. When can we pick up?"></textarea>
+            </div>
+            <button type="submit" class="submit-btn" id="inquirySubmitBtn">Send Query / Offer to Seller</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. USER ACCOUNT & DASHBOARD MODAL -->
+  <div class="modal-backdrop" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <div>
+          <h3 id="accountModalTitle">My Account</h3>
+          <p class="modal-subtitle">Profile, posted listings, saved materials, and inquiries</p>
+        </div>
+        <button type="button" class="modal-close" data-close="accountModal" aria-label="Close">&times;</button>
+      </div>
+      <div id="accountBody"></div>
+    </div>
+  </div>
+
+  <!-- 9. INFO MODAL (FOOTER / GUIDE) -->
+  <div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="infoModalTitle">Information</h3>
+        <button type="button" class="modal-close" data-close="infoModal" aria-label="Close">&times;</button>
+      </div>
+      <div id="infoModalBody" class="info-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATION & PROFILE ONBOARDING MODAL -->
+  <div class="auth-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="auth-card">
+      <button type="button" class="auth-close-btn" id="authCloseBtn" aria-label="Close sign in dialog">&times;</button>
+      <div id="authModalBody"></div>
+    </div>
+  </div>
+
+  <!-- USER DASHBOARD WITH WINDOWS-STYLE VERTICAL LEFT TASKBAR (ONLY VISIBLE WHEN OPEN) -->
+  <section class="user-dashboard-shell" id="userDashboard" hidden aria-label="User Dashboard">
+    <aside class="win-taskbar" id="winTaskbar" aria-label="Dashboard taskbar">
+      <div class="win-taskbar-top">
+        <button
+          type="button"
+          class="win-start-btn"
+          id="dashStartBtn"
+          aria-expanded="false"
+          data-tooltip="Expand Menu"
+          aria-label="Toggle dashboard menu"
+        >
+          <span class="win-task-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="18" x2="20" y2="18"/>
+            </svg>
+          </span>
+          <span class="win-task-label">Dashboard</span>
+        </button>
+
+        <div class="win-task-divider" aria-hidden="true"></div>
+
+        <nav class="win-task-list" role="tablist" aria-label="Dashboard modules">
+          <button type="button" class="win-task-btn" data-dash-view="add" data-tooltip="Add Material" role="tab">
+            <span class="win-task-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9"/>
+                <line x1="12" y1="8" x2="12" y2="16"/>
+                <line x1="8" y1="12" x2="16" y2="12"/>
+              </svg>
+            </span>
+            <span class="win-task-label">Add Material</span>
+          </button>
+
+          <button type="button" class="win-task-btn active" data-dash-view="listings" data-tooltip="My Listings" role="tab">
+            <span class="win-task-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+            </span>
+            <span class="win-task-label">My Listings</span>
+          </button>
+
+          <button type="button" class="win-task-btn" data-dash-view="messages" data-tooltip="Queries & Messages" role="tab">
+            <span class="win-task-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span class="win-task-badge" id="dashUnreadBadge" hidden>0</span>
+            </span>
+            <span class="win-task-label">Queries &amp; Messages</span>
+          </button>
+
+          <button type="button" class="win-task-btn" data-dash-view="saved" data-tooltip="Saved / Wishlist" role="tab">
+            <span class="win-task-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+            </span>
+            <span class="win-task-label">Saved / Wishlist</span>
+          </button>
+
+          <button type="button" class="win-task-btn" data-dash-view="offers" data-tooltip="Orders & Offers" role="tab">
+            <span class="win-task-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="8" y1="13" x2="16" y2="13"/>
+                <line x1="8" y1="17" x2="13" y2="17"/>
+              </svg>
+            </span>
+            <span class="win-task-label">Order / Offer History</span>
+          </button>
+
+          <button type="button" class="win-task-btn" data-dash-view="profile" data-tooltip="Profile & Settings" role="tab">
+            <span class="win-task-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M20 21a8 8 0 1 0-16 0"/>
+              </svg>
+            </span>
+            <span class="win-task-label">Profile &amp; Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="win-tray">
+        <div class="win-tray-user">
+          <span class="win-tray-avatar" id="dashTrayAvatar">U</span>
+          <div class="win-tray-user-meta">
+            <div class="win-tray-user-name" id="dashTrayName">Member</div>
+            <div class="win-tray-user-city" id="dashTrayCity">Belagavi</div>
+          </div>
+        </div>
+
+        <button type="button" class="win-task-btn" id="dashBackToMarketBtn" data-tooltip="Back to Marketplace">
+          <span class="win-task-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </span>
+          <span class="win-task-label">Back to Marketplace</span>
+        </button>
+
+        <button type="button" class="win-task-btn" id="dashLogoutBtn" data-tooltip="Logout">
+          <span class="win-task-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </span>
+          <span class="win-task-label">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="win-dash-main" id="dashMainContent"></main>
+  </section>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/theme-toggle.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

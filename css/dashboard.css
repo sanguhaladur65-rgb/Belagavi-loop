@@ -1,0 +1,579 @@
+/* ==========================================================================
+   Windows-Style Vertical Left Taskbar & User Dashboard (Exclusive to Dashboard)
+   ========================================================================== */
+
+.user-dashboard-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 450;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  display: flex;
+  overflow: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.user-dashboard-shell[hidden] {
+  display: none !important;
+}
+
+/* Windows Acrylic / Fluent Left Taskbar */
+.win-taskbar {
+  width: 64px;
+  flex-shrink: 0;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-right: 1px solid var(--border-subtle);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 8px;
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease, border-color 0.35s ease;
+  z-index: 10;
+  user-select: none;
+}
+
+[data-theme="dark"] .win-taskbar {
+  background: rgba(18, 18, 21, 0.84);
+  box-shadow: 4px 0 28px rgba(0, 0, 0, 0.45);
+}
+
+.win-taskbar.is-expanded {
+  width: 230px;
+}
+
+.win-taskbar-top {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.win-start-btn {
+  height: 44px;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 13.5px;
+  transition: background-color 0.15s ease;
+}
+
+.win-start-btn:hover {
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.win-task-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 4px 6px 6px;
+}
+
+.win-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.win-task-btn {
+  position: relative;
+  height: 44px;
+  width: 100%;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 13px;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.win-task-btn:hover {
+  background: rgba(128, 128, 128, 0.1);
+  color: var(--text-primary);
+}
+
+.win-task-btn.active {
+  background: rgba(128, 128, 128, 0.12);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* Windows Signature Vertical Glowing Accent Pill */
+.win-task-btn::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  transform: translateY(-50%) scaleY(0.35);
+  width: 3px;
+  height: 18px;
+  border-radius: 999px;
+  background: #3A77FF;
+  box-shadow: 0 0 8px rgba(58, 119, 255, 0.6);
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.win-task-btn.active::before {
+  opacity: 1;
+  transform: translateY(-50%) scaleY(1);
+}
+
+.win-task-icon {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.win-task-label {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+  transition: opacity 0.18s ease;
+}
+
+.win-taskbar.is-expanded .win-task-label {
+  opacity: 1;
+  width: auto;
+  flex: 1;
+}
+
+/* Notification Badge */
+.win-task-badge {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #3A77FF;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.win-task-badge[hidden] {
+  display: none !important;
+}
+
+/* Hover Tooltip when collapsed on desktop */
+@media (min-width: 768px) {
+  .win-taskbar:not(.is-expanded) .win-task-btn[data-tooltip]:hover::after,
+  .win-taskbar:not(.is-expanded) .win-start-btn[data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--text-primary);
+    color: var(--bg-surface);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 7px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    pointer-events: none;
+    z-index: 30;
+  }
+}
+
+/* Bottom System Tray */
+.win-tray {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.win-tray-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  margin-bottom: 2px;
+}
+
+.win-tray-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #3A77FF;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.win-tray-user-meta {
+  min-width: 0;
+  display: none;
+}
+
+.win-taskbar.is-expanded .win-tray-user-meta {
+  display: block;
+}
+
+.win-tray-user-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win-tray-user-city {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Main Dashboard Workspace */
+.win-dash-main {
+  flex: 1;
+  height: 100%;
+  overflow-y: auto;
+  padding: 26px 88px 40px 32px;
+}
+
+.win-dash-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.win-dash-header h1 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.win-dash-header p {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.win-dash-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+}
+
+/* Inventory & Wishlist Grids */
+.dash-inventory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dash-inventory-row {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.dash-wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+/* Two-Pane Messaging Inbox */
+.inbox-layout {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 16px;
+  min-height: 460px;
+}
+
+.inbox-threads-pane {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.inbox-pane-title {
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.inbox-thread-list {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.inbox-thread-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.inbox-thread-btn:hover,
+.inbox-thread-btn.active {
+  background: rgba(58, 119, 255, 0.08);
+}
+
+.inbox-unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3A77FF;
+  flex-shrink: 0;
+}
+
+.inbox-chat-pane {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.inbox-chat-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.inbox-messages-list {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 360px;
+}
+
+.chat-bubble {
+  max-width: 78%;
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  align-self: flex-start;
+}
+
+.chat-bubble.mine {
+  align-self: flex-end;
+  background: rgba(58, 119, 255, 0.14);
+  border-color: rgba(58, 119, 255, 0.35);
+}
+
+.chat-bubble-meta {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.inbox-reply-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.inbox-reply-form input {
+  flex: 1;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* Offers / Orders Table */
+.dash-table-wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  overflow-x: auto;
+}
+
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.dash-table th,
+.dash-table td {
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.dash-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: var(--bg-primary);
+}
+
+.dash-table tr:last-child td {
+  border-bottom: none;
+}
+
+.offer-status-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.offer-status-pill--pending {
+  background: rgba(255, 206, 50, 0.24);
+  color: #9a6b00;
+}
+
+[data-theme="dark"] .offer-status-pill--pending {
+  color: #FFCE32;
+}
+
+.offer-status-pill--accepted,
+.offer-status-pill--completed {
+  background: rgba(16, 185, 129, 0.16);
+  color: var(--success);
+}
+
+.offer-status-pill--declined {
+  background: rgba(220, 38, 38, 0.14);
+  color: var(--danger);
+}
+
+/* Mobile Responsive Bottom Taskbar (< 768px) */
+@media (max-width: 767px) {
+  .user-dashboard-shell {
+    flex-direction: column;
+  }
+
+  .win-taskbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: 100% !important;
+    height: 62px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    padding: 4px 6px;
+    border-right: none;
+    border-top: 1px solid var(--border-subtle);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
+  }
+
+  .win-start-btn,
+  .win-task-divider,
+  .win-tray-user,
+  .win-task-label {
+    display: none !important;
+  }
+
+  .win-taskbar-top,
+  .win-task-list,
+  .win-tray {
+    flex-direction: row;
+    align-items: center;
+    border-top: none;
+    padding-top: 0;
+    gap: 2px;
+  }
+
+  .win-task-btn {
+    width: 42px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .win-task-btn::before {
+    left: 50%;
+    top: auto;
+    bottom: 2px;
+    transform: translateX(-50%) scaleX(0.35);
+    width: 18px;
+    height: 3px;
+  }
+
+  .win-task-btn.active::before {
+    transform: translateX(-50%) scaleX(1);
+  }
+
+  .win-dash-main {
+    padding: 18px 16px 86px 16px;
+  }
+
+  .inbox-layout {
+    grid-template-columns: 1fr;
+  }
+}

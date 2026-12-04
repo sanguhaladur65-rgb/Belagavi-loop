@@ -1,0 +1,199 @@
+/* ==========================================================================
+   Silent Color Theme Tokens & Pull-Down Cord / Hanging Pill Toggle
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  --bg-primary: #F8F9FA;
+  --bg-surface: #FFFFFF;
+  --text-primary: #18181B;
+  --border-subtle: #E4E4E7;
+
+  --pill-bg: rgba(255, 255, 255, 0.88);
+  --pill-highlight: rgba(255, 255, 255, 0.95);
+  --pill-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --pill-glow-shadow: 0 6px 18px rgba(24, 24, 27, 0.14), 0 0 0 3px rgba(24, 24, 27, 0.06);
+  --cord-color: #D4D4D8;
+  --cord-active-color: #71717A;
+  --pill-icon-color: #18181B;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #09090B;
+  --bg-surface: #121215;
+  --text-primary: #F4F4F5;
+  --border-subtle: #27272A;
+
+  --pill-bg: rgba(24, 24, 27, 0.88);
+  --pill-highlight: rgba(255, 255, 255, 0.09);
+  --pill-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --pill-glow-shadow: 0 6px 20px rgba(0, 0, 0, 0.65), 0 0 0 3px rgba(244, 244, 245, 0.12);
+  --cord-color: #3F3F46;
+  --cord-active-color: #A1A1AA;
+  --pill-icon-color: #F4F4F5;
+}
+
+/* Global smooth theme transitions on layout containers */
+body,
+.site-header,
+.category-strip,
+.site-footer,
+.ad-card,
+.cat-tile,
+.modal-box,
+.filter-pill,
+.sort-select,
+.reset-filters-btn,
+.load-more-btn,
+.seller-box,
+.account-summary,
+.account-history-item,
+.empty-state {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+
+/* Fixed Top-Right Hanging Pull-Switch Assembly */
+.theme-pull-switch {
+  position: fixed;
+  top: 0;
+  right: 32px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Subtle top ceiling anchor dot */
+.theme-cord-anchor {
+  width: 10px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background-color: var(--cord-color);
+  transition: background-color 0.35s ease;
+}
+
+/* Dynamic SVG cord connecting y = 0 to the top of the pill */
+.theme-cord {
+  width: 4px;
+  height: 28px;
+  min-height: 8px;
+  display: block;
+  overflow: visible;
+  transition: height 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: height;
+}
+
+.theme-cord-line {
+  stroke: var(--cord-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 0.25s ease;
+}
+
+.theme-pull-switch.is-dragging .theme-cord {
+  transition: none;
+}
+
+.theme-pull-switch.is-threshold-crossed .theme-cord-line {
+  stroke: var(--cord-active-color);
+}
+
+/* Hanging Pill Handle */
+.theme-pill {
+  position: relative;
+  width: 34px;
+  height: 58px;
+  border-radius: 999px;
+  padding: 0;
+  margin-top: -1px;
+  border: 1px solid var(--border-subtle);
+  background: var(--pill-bg);
+  color: var(--pill-icon-color);
+  box-shadow: var(--pill-shadow), inset 0 1px 0 var(--pill-highlight);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  outline: none;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease,
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.theme-pill:hover {
+  box-shadow: var(--pill-glow-shadow), inset 0 1px 0 var(--pill-highlight);
+}
+
+.theme-pill:focus-visible {
+  box-shadow: 0 0 0 3px rgba(58, 119, 255, 0.45), var(--pill-shadow), inset 0 1px 0 var(--pill-highlight);
+}
+
+.theme-pull-switch.is-dragging .theme-pill {
+  cursor: grabbing;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.theme-pull-switch.is-threshold-crossed .theme-pill {
+  transform: scale(1.06);
+  box-shadow: var(--pill-glow-shadow), inset 0 1px 0 var(--pill-highlight);
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms ease,
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+}
+
+/* Sun / Moon Cross-Fade & 180deg Rotation */
+.theme-pill-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-pill-icon--sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.theme-pill-icon--moon {
+  opacity: 0;
+  transform: rotate(-180deg) scale(0.65);
+}
+
+[data-theme="dark"] .theme-pill-icon--sun {
+  opacity: 0;
+  transform: rotate(180deg) scale(0.65);
+}
+
+[data-theme="dark"] .theme-pill-icon--moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+@media (max-width: 780px) {
+  .theme-pull-switch {
+    right: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-cord,
+  .theme-pill,
+  .theme-pill-icon,
+  body {
+    transition-duration: 0.01ms !important;
+  }
+}

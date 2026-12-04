@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BelagaviLoop — Admin Control Center</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("site-theme");
+        var theme = saved === "light" || saved === "dark"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+  <!-- 1. ADMIN ACCESS GATE -->
+  <section class="admin-gate" id="adminGate">
+    <div class="gate-topbar">
+      <button type="button" class="theme-switch-btn" id="gateThemeToggle" aria-label="Toggle theme">
+        <span class="theme-icon-label">Theme</span>
+      </button>
+    </div>
+
+    <div class="gate-card">
+      <div class="gate-brand">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="2.6" stroke-dasharray="48 16" stroke-linecap="round"/>
+          <path d="M18.5 5.5L22.5 8.5L18 11.5" stroke="#23e5db" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="14" cy="14" r="4" fill="#ffce32"/>
+        </svg>
+        <span>Belagavi<span class="brand-accent">Loop</span> Admin</span>
+      </div>
+      <h1>Admin Control Center</h1>
+      <p class="gate-subtitle">Authorized personnel only. Sign in to inspect listings, manage categories, and moderate users.</p>
+
+      <form id="adminLoginForm" autocomplete="off" novalidate>
+        <div class="form-group">
+          <label for="adminIdInput">Admin ID</label>
+          <input type="text" id="adminIdInput" required placeholder="Enter Admin ID" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="adminPassInput">Passcode</label>
+          <input type="password" id="adminPassInput" required placeholder="Enter Passcode" autocomplete="current-password" />
+        </div>
+        <div class="gate-demo-note">
+          Default dev credentials: <strong>Admin ID:</strong> <code>admin</code> &bull; <strong>Passcode:</strong> <code>admin123</code>
+        </div>
+        <div class="gate-error" id="adminGateError" role="alert"></div>
+        <button type="submit" class="btn-primary-full">Unlock Admin Dashboard</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. STANDALONE ADMIN WORKSPACE -->
+  <div class="admin-shell" id="adminApp" hidden>
+    <header class="admin-header">
+      <div class="admin-header-left">
+        <button type="button" class="mobile-menu-btn" id="mobileSidebarBtn" aria-label="Toggle navigation">&#9776;</button>
+        <div class="header-brand">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="2.6" stroke-dasharray="48 16" stroke-linecap="round"/>
+            <path d="M18.5 5.5L22.5 8.5L18 11.5" stroke="#23e5db" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="14" cy="14" r="4" fill="#ffce32"/>
+          </svg>
+          <span>Belagavi<span class="brand-accent">Loop</span></span>
+          <span class="admin-env-tag">Admin</span>
+        </div>
+      </div>
+
+      <div class="admin-header-right">
+        <span class="sync-indicator" id="syncStatusPill" title="Synced with marketplace localStorage">
+          <span class="sync-dot"></span> Live Storage Sync
+        </span>
+        <button type="button" class="theme-switch-btn" id="headerThemeToggle" aria-label="Toggle light or dark theme">
+          <span id="themeBtnText">Dark Mode</span>
+        </button>
+        <button type="button" class="btn-outline" id="adminLogoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <div class="admin-body">
+      <aside class="admin-sidebar" id="adminSidebar">
+        <nav class="sidebar-nav" aria-label="Admin sections">
+          <button type="button" class="nav-item active" data-view="overview">
+            <span>Overview &amp; KPIs</span>
+          </button>
+          <button type="button" class="nav-item" data-view="inspection">
+            <span>Inspection Queue</span>
+            <span class="nav-badge" id="sidebarPendingBadge">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="inventory">
+            <span>Categories &amp; Wood</span>
+          </button>
+          <button type="button" class="nav-item" data-view="users">
+            <span>Registered Users</span>
+            <span class="nav-badge neutral" id="sidebarUsersBadge">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-meta-title">Storage Bridge</div>
+          <p>Changes update <code>belagaviloop_state_v1</code> &amp; <code>belagaviloop_users_v1</code> immediately across open tabs.</p>
+        </div>
+      </aside>
+
+      <main class="admin-main" id="adminMain"></main>
+    </div>
+  </div>
+
+  <!-- 3. INSPECT PRODUCT MODAL -->
+  <div class="modal-backdrop" id="inspectModal" role="dialog" aria-modal="true" aria-labelledby="inspectTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <span class="status-badge" id="inspectStatusBadge">Status</span>
+          <h2 id="inspectTitle" style="margin-top:6px;">Listing Details</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="inspectModal" aria-label="Close">&times;</button>
+      </div>
+      <div id="inspectBody"></div>
+    </div>
+  </div>
+
+  <!-- 4. REJECT REASON MODAL -->
+  <div class="modal-backdrop" id="rejectModal" role="dialog" aria-modal="true" aria-labelledby="rejectTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="rejectTitle">Reject Listing</h2>
+        <button type="button" class="modal-close" data-close-modal="rejectModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="rejectForm">
+        <p class="modal-desc" id="rejectTargetName"></p>
+        <div class="form-group">
+          <label for="rejectReasonInput">Rejection Reason (Optional)</label>
+          <textarea id="rejectReasonInput" rows="3" placeholder="e.g., Missing material grade or unclear photos..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" data-close-modal="rejectModal">Cancel</button>
+          <button type="submit" class="btn-danger">Confirm Rejection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. EDIT INVENTORY ITEM MODAL -->
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="editTitle">Edit Product Inventory</h2>
+        <button type="button" class="modal-close" data-close-modal="editModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="editForm">
+        <div class="form-group">
+          <label for="editTitleInput">Title</label>
+          <input type="text" id="editTitleInput" required />
+        </div>
+        <div class="form-group">
+          <label for="editCategorySelect">Category</label>
+          <select id="editCategorySelect">
+            <option value="Foundry & Metal">Foundry &amp; Metal</option>
+            <option value="Foundry Sand">Foundry Sand</option>
+            <option value="Wood Waste">Wood Waste</option>
+            <option value="Plastic & Packaging">Plastic &amp; Packaging</option>
+            <option value="Agro Waste">Agro Waste</option>
+            <option value="Other Byproducts">Other Byproducts</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editPriceInput">Display Price</label>
+            <input type="text" id="editPriceInput" required placeholder="e.g., ₹ 150 / piece" />
+          </div>
+          <div class="form-group">
+            <label for="editNumericPriceInput">Numeric Sort Price</label>
+            <input type="number" id="editNumericPriceInput" min="0" placeholder="Optional" />
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="editFeaturedCheck" />
+          <span>Mark as Featured Listing</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" data-close-modal="editModal">Cancel</button>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. DELETE CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="deleteTitle">Delete Listing Permanently?</h2>
+        <button type="button" class="modal-close" data-close-modal="deleteModal" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-desc" id="deleteTargetName"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" data-close-modal="deleteModal">Cancel</button>
+        <button type="button" class="btn-danger" id="confirmDeleteBtn">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminToastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
